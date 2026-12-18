@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: changes/001_create_schemas.sql
+  - include:
+      file: changes/002_create_raw_sdf.sql
+  - include:
+      file: changes/003_create_raw_nal.sql
+  - include:
+      file: changes/004_create_raw_mortgage_rates.sql

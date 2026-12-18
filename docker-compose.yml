@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    container_name: soflo_db
+    environment:
+      POSTGRES_USER: soflo
+      POSTGRES_PASSWORD: soflo
+      POSTGRES_DB: soflo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U soflo" ]
+      interval: 5s
+      retries: 10
+
+  liquibase:
+    image: liquibase/liquibase:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./db/changelog:/liquibase/changelog
+      - ./db/liquibase.properties:/liquibase/liquibase.properties
+    profiles: [ "tools" ]
+
+volumes:
+  pgdata:
