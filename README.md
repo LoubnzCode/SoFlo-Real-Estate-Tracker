@@ -9,7 +9,7 @@ An end-to-end data pipeline and dashboard tracking residential home sales across
 
 **[Live demo →](https://your-app.streamlit.app)** <!-- TODO: add after deploying -->
 
-![Dashboard screenshot](docs/dashboard.png) <!-- TODO: add screenshot -->
+![Dashboard screenshot](docs/soflo_dash1.png) <!-- TODO: add screenshot -->
 
 ---
 
