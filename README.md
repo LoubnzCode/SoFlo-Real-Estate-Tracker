@@ -7,9 +7,9 @@
 
 An end-to-end data pipeline and dashboard tracking residential home sales across **Broward, Miami-Dade, and Palm Beach** counties, built on public Florida Department of Revenue tax roll data and Federal Reserve mortgage rates.
 
-**[Live demo →](https://your-app.streamlit.app)** <!-- TODO: add after deploying -->
+**[Live demo →](https://)** <!-- TODO: add after deploying -->
 
-![Dashboard screenshot](docs/soflo_dash1.png) <!-- TODO: add screenshot -->
+![Dashboard screenshot](docs/soflo_dash1.png)
 
 ---
 
@@ -192,6 +192,4 @@ All three run automatically on every push via GitHub Actions.
 
 ## Author
 
-**[Your Name]** · [LinkedIn](https://linkedin.com/in/your-profile) · [GitHub](https://github.com/LoubnzCode)
-
-<!-- TODO: fill in your name and LinkedIn URL -->
+**[Loubens Michel]** · [LinkedIn](https://www.linkedin.com/in/loubens-michel) · [GitHub](https://github.com/LoubnzCode)
