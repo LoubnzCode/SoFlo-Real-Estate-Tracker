@@ -5,3 +5,6 @@ psycopg[binary]
 python-dotenv
 dbt-postgres
 requests
+streamlit
+plotly
+sqlalchemy
