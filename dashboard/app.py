@@ -30,53 +30,35 @@ def query(sql: str, **params) -> pd.DataFrame:
         return pd.read_sql(text(sql), conn, params=params)
 
 
-# ---------- header ----------
+# ---------- header + county picker ----------
 st.title("South Florida Real Estate Tracker")
-st.caption("Qualified sales from Florida DOR tax roll data · Broward County")
 
-# ---------- address search ----------
-st.subheader("Sales history lookup")
+counties = query("SELECT DISTINCT county FROM marts.mart_county_monthly ORDER BY 1")
+sel_county = st.selectbox("County", counties["county"].tolist())
 
-q = st.text_input("Search by address or parcel ID", placeholder="e.g. 1234 NW 1st St")
+st.caption(f"Qualified sales from Florida DOR tax roll data · {sel_county} County")
 
-if q and len(q.strip()) >= 3:
-    hits = query(
-        """
-        select sale_month, sale_price, address, city, zip, property_type,
-               living_sqft, year_built, price_per_sqft, parcel_id
-        from marts.fct_sales
-        where address ilike :q or parcel_id ilike :q
-        order by sale_month desc
-        limit 200
-        """,
-        q=f"%{q.strip()}%",
-    )
+df = query(
+    """
+    SELECT * FROM marts.mart_county_monthly
+    WHERE county = :county
+    ORDER BY sale_month DESC
+    """,
+    county=sel_county,
+)
 
-    if hits.empty:
-        st.warning("No sales found.")
-    else:
-        st.caption(f"{len(hits):,} sales found (max 200 shown)")
-        st.dataframe(
-            hits,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "sale_month": st.column_config.DateColumn("Month", format="MMM YYYY"),
-                "sale_price": st.column_config.NumberColumn("Price", format="dollar"),
-                "price_per_sqft": st.column_config.NumberColumn("$/sq ft", format="dollar"),
-                "living_sqft": st.column_config.NumberColumn("Sq ft", format="%d"),
-                "year_built": st.column_config.NumberColumn("Built", format="%d"),
-            },
-        )
-elif q:
-    st.info("Type at least 3 characters.")
-# --------------------
+if df.empty:
+    st.warning(f"No data for {sel_county}.")
+    st.stop()
 
-df = query("SELECT * FROM marts.mart_county_monthly ORDER BY sale_month DESC")
+df["sale_month"] = pd.to_datetime(df["sale_month"])
 
 # ---------- metrics ----------
 latest = df.iloc[0]
-prior = df.iloc[12] if len(df) > 12 else None
+
+# find the same month last year by date, not by row position
+prior_rows = df[df["sale_month"] == latest.sale_month - pd.DateOffset(years=1)]
+prior = prior_rows.iloc[0] if not prior_rows.empty else None
 
 price_yoy = (
     None
@@ -134,7 +116,46 @@ st.plotly_chart(fig2, width="stretch")
 
 with st.expander("Monthly data"):
     st.dataframe(df, width="stretch", hide_index=True)
-    
+
+# ---------- address search ----------
+st.subheader("Sales history lookup")
+
+q = st.text_input("Search by address or parcel ID", placeholder="e.g. 1234 NW 1st St")
+
+if q and len(q.strip()) >= 3:
+    hits = query(
+        """
+        select sale_month, sale_price, address, city, zip, property_type,
+               living_sqft, year_built, price_per_sqft, parcel_id
+        from marts.fct_sales
+        where county = :county
+          and (address ilike :q or parcel_id ilike :q)
+        order by sale_month desc
+        limit 200
+        """,
+        county=sel_county,
+        q=f"%{q.strip()}%",
+    )
+
+    if hits.empty:
+        st.warning(f"No sales found in {sel_county}.")
+    else:
+        st.caption(f"{len(hits):,} sales found (max 200 shown)")
+        st.dataframe(
+            hits,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "sale_month": st.column_config.DateColumn("Month", format="MMM YYYY"),
+                "sale_price": st.column_config.NumberColumn("Price", format="dollar"),
+                "price_per_sqft": st.column_config.NumberColumn("$/sq ft", format="dollar"),
+                "living_sqft": st.column_config.NumberColumn("Sq ft", format="%d"),
+                "year_built": st.column_config.NumberColumn("Built", format="%d"),
+            },
+        )
+elif q:
+    st.info("Type at least 3 characters.")
+
 # ---------- ZIP table ----------
 st.subheader("ZIP codes: last 12 months vs. prior 12")
 
@@ -152,7 +173,9 @@ if not sel_types:
 zips = query(
     """
     with bounds as (
-        select max(sale_month) as mx from marts.mart_zip_monthly
+        select max(sale_month) as mx
+        from marts.mart_zip_monthly
+        where county = :county
     ),
     windowed as (
         select
@@ -165,7 +188,8 @@ zips = query(
             end as period
         from marts.mart_zip_monthly z
         cross join bounds b
-        where z.property_type = any(:types)
+        where z.county = :county
+          and z.property_type = any(:types)
     )
     select
         zip,
@@ -179,6 +203,7 @@ zips = query(
     group by zip
     having sum(sales_count) filter (where period = 'ttm') >= 10
     """,
+    county=sel_county,
     types=sel_types,
 )
 

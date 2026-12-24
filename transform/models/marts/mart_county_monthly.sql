@@ -1,10 +1,6 @@
 with sales as (
     select
-        case county_no
-            when '16' then 'Broward'
-            when '23' then 'Miami-Dade'
-            when '60' then 'Palm Beach'
-        end                                                      as county,
+        county,
         sale_month,
         count(*)                                                 as sales_count,
         percentile_cont(0.5) within group (order by sale_price) as median_price

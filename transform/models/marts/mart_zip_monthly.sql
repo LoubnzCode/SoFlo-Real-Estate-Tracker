@@ -1,4 +1,5 @@
 select
+    county,
     zip,
     property_type,
     sale_month,
@@ -9,4 +10,4 @@ select
 from {{ ref('fct_sales') }}
 where zip is not null
   and zip <> ''
-group by 1, 2, 3
+group by 1, 2, 3, 4

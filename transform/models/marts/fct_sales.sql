@@ -11,6 +11,11 @@ parcels as (
 
 select
     s.county_no,
+    case s.county_no
+        when '16' then 'Broward'
+        when '23' then 'Miami-Dade'
+        when '60' then 'Palm Beach'
+    end as county,
     s.parcel_id,
     s.sale_month_start as sale_month,
     s.sale_price,
