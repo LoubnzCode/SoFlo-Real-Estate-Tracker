@@ -1,0 +1,22 @@
+name: soflo
+version: "1.0.0"
+config-version: 2
+profile: soflo
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+vars:
+  qualified_sale_codes: ["01"]   # check QUAL_CD counts + the User's Guide
+  min_sale_price: 10000
+
+models:
+  soflo:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+flags:
+  enable_state: false

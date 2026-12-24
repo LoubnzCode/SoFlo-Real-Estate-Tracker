@@ -16,13 +16,14 @@ services:
       retries: 10
 
   liquibase:
-    image: liquibase/liquibase:latest
+    image: liquibase/liquibase:4.33
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./db/changelog:/liquibase/changelog
-      - ./db/liquibase.properties:/liquibase/liquibase.properties
+      - ./db/liquibase.properties:/liquibase/liquibase.docker.properties
+    command: update
     profiles: [ "tools" ]
 
 volumes:

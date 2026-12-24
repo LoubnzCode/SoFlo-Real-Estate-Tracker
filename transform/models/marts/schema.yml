@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: fct_sales
+    columns:
+      - name: parcel_id
+        tests: [not_null]
+      - name: sale_price
+        tests: [not_null]
+      - name: property_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["Single Family", "Condo", "Multi-Family", "Other"]
+
+  - name: mart_zip_monthly
+    columns:
+      - name: sales_count
+        tests: [not_null]
+      - name: sale_month
+        tests: [not_null]

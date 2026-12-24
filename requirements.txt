@@ -1,3 +1,6 @@
 pandas
 jupyter
 pyyaml
+psycopg[binary] 
+python-dotenv
+dbt-postgres
