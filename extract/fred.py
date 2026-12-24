@@ -1,10 +1,12 @@
-import os
 import io
+import os
+
 import pandas as pd
 import requests
+
 from load.db import connect
 
-FRED_URL = os.getenv('FRED_URL',"https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US")
+FRED_URL = os.getenv("FRED_URL", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US")
 
 UPSERT_SQL = """
     INSERT INTO raw.mortgage_rates (obs_date, rate_30yr)

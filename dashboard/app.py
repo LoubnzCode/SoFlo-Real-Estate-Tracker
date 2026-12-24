@@ -7,6 +7,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from plotly.subplots import make_subplots
 from sqlalchemy import create_engine, text
+from ui import money, month_label, percentage
 
 st.set_page_config(page_title="SoFlo Real Estate Tracker", layout="wide")
 load_dotenv()
@@ -69,9 +70,7 @@ if q and len(q.strip()) >= 3:
         )
 elif q:
     st.info("Type at least 3 characters.")
-# ---------- =----------
-
-
+# --------------------
 
 df = query("SELECT * FROM marts.mart_county_monthly ORDER BY sale_month DESC")
 
@@ -79,16 +78,24 @@ df = query("SELECT * FROM marts.mart_county_monthly ORDER BY sale_month DESC")
 latest = df.iloc[0]
 prior = df.iloc[12] if len(df) > 12 else None
 
+price_yoy = (
+    None
+    if prior is None or not prior.median_price
+    else (latest.median_price / prior.median_price - 1) * 100
+)
+
+st.caption(f"Latest month: {month_label(latest.sale_month)}")
+
 c1, c2, c3 = st.columns(3)
 c1.metric("Sales (latest month)", f"{int(latest.sales_count):,}")
 c2.metric(
     "Median price",
-    f"${latest.median_price:,.0f}",
-    delta=None if prior is None else f"{(latest.median_price / prior.median_price - 1):.1%} YoY",
+    money(latest.median_price),
+    delta=None if price_yoy is None else f"{percentage(price_yoy)} YoY",
 )
 c3.metric(
     "30-yr mortgage rate",
-    "n/a" if pd.isna(latest.avg_rate_30yr) else f"{latest.avg_rate_30yr:.2f}%",
+    "N/A" if pd.isna(latest.avg_rate_30yr) else f"{latest.avg_rate_30yr:.2f}%",
 )
 
 # ---------- price vs rate ----------
@@ -97,13 +104,19 @@ trend = df.sort_values("sale_month")
 
 fig = make_subplots(specs=[[{"secondary_y": True}]])
 fig.add_trace(
-    go.Scatter(x=trend["sale_month"], y=trend["median_price"],
-               name="Median price", mode="lines+markers"),
+    go.Scatter(
+        x=trend["sale_month"], y=trend["median_price"], name="Median price", mode="lines+markers"
+    ),
     secondary_y=False,
 )
 fig.add_trace(
-    go.Scatter(x=trend["sale_month"], y=trend["avg_rate_30yr"],
-               name="30-yr rate", mode="lines", line={"dash": "dot"}),
+    go.Scatter(
+        x=trend["sale_month"],
+        y=trend["avg_rate_30yr"],
+        name="30-yr rate",
+        mode="lines",
+        line={"dash": "dot"},
+    ),
     secondary_y=True,
 )
 fig.update_yaxes(title_text="Median price ($)", tickformat="$,.0f", secondary_y=False)
@@ -113,16 +126,15 @@ st.plotly_chart(fig, width="stretch")
 
 # ---------- volume ----------
 st.subheader("Sales per month")
-fig2 = px.bar(trend, x="sale_month", y="sales_count",
-              labels={"sale_month": "", "sales_count": "Sales"})
+fig2 = px.bar(
+    trend, x="sale_month", y="sales_count", labels={"sale_month": "", "sales_count": "Sales"}
+)
 fig2.update_layout(height=300)
 st.plotly_chart(fig2, width="stretch")
 
 with st.expander("Monthly data"):
     st.dataframe(df, width="stretch", hide_index=True)
-
-
-
+    
 # ---------- ZIP table ----------
 st.subheader("ZIP codes: last 12 months vs. prior 12")
 
