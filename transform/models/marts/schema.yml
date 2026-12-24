@@ -19,3 +19,10 @@ models:
         tests: [not_null]
       - name: sale_month
         tests: [not_null]
+        
+  - name: mart_county_monthly
+    columns:
+      - name: county
+        tests: [not_null]
+      - name: sale_month
+        tests: [not_null]
