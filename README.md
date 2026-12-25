@@ -7,8 +7,7 @@
 
 An end-to-end data pipeline and dashboard tracking residential home sales across **Broward, Miami-Dade, and Palm Beach** counties, built on public Florida Department of Revenue tax roll data and Federal Reserve mortgage rates.
 
-**[Live demo →](https://)** <!-- TODO: add after deploying -->
-
+**[Live demo →](https://soflo-real-estate.streamlit.app/)**
 ![Dashboard screenshot](docs/soflo_dash1.png)
 
 ---
